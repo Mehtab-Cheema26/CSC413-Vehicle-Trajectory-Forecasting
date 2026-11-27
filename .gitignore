@@ -1,0 +1,44 @@
+# Local runtimes, caches and tools
+.venv/
+.tools/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+.publish-state.json
+
+# Data and experiment binaries must never be committed
+data/
+datasets/
+*.pkl
+*.pickle
+*.npz
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.zip
+*.tar*
+*.pdf
+*.docx
+results/runs/
+results/checkpoints/
+
+# Credentials and local settings
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "csc413-trajectory-forecasting"
+version = "0.1.0"
+description = "Controlled vehicle trajectory forecasting experiments on nuScenes mini"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy==2.5.5", "torch==2.15.0"]
+
+[tool.setuptools]
+py-modules = ["data"]
+package-dir = {"" = ".", "trajectory_forecasting" = "src/trajectory_forecasting"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = "-ra"

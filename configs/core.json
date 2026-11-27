@@ -1,0 +1,12 @@
+{
+  "data": {"history_steps": 5, "future_steps": 12, "step_seconds": 0.5, "scale_metres": 10.0},
+  "model": {"width": 64, "gru_layers": 1, "transformer_layers": 2, "attention_heads": 4,
+    "feedforward_width": 128, "activation": "relu", "norm_first": false, "dropout": 0.1},
+  "training": {"optimizer": "AdamW", "batch_size": 32, "weight_decay": 0.0001,
+    "max_epochs": 100, "patience": 10, "learning_rates": [0.001, 0.0003],
+    "tuning_seed": 0, "final_seeds": [0, 1, 2], "selection_metric": "validation_ADE_metres",
+    "loss": "mean over batch and forecast steps of summed xy squared error in scaled units"},
+  "evaluation": {"forecast_horizons_seconds": [2, 4, 6], "history_seconds": [0.5, 1, 2],
+    "history_positions_including_current": [2, 3, 5], "turn_min_displacement_metres": 5,
+    "turn_absolute_endpoint_angle_degrees": 20, "seed_std_ddof": 1}
+}
