@@ -4,8 +4,7 @@ from pathlib import Path
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
-from training import fit, seed_everything, scaled_loss, ade, load_checkpoint
-
+from trajectory_forecasting.training import fit, seed_everything, scaled_loss, ade, load_checkpoint
 class Dummy(nn.Module):
     def __init__(self):
         super().__init__()
