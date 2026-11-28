@@ -1,6 +1,6 @@
 # CSC413 vehicle trajectory forecasting
 
-This project forecasts a vehicle's next six seconds of positions from up to two seconds of history in the nuScenes v1.0-mini dataset. It includes a constant-velocity baseline, a GRU, and a temporal Transformer. Training and evaluation pipelines are still in development.
+This project forecasts a vehicle's next six seconds of positions from up to two seconds of history in the nuScenes v1.0-mini dataset. It includes a constant-velocity baseline, a GRU, and a temporal Transformer. The shared trainer is available; evaluation work is still in development.
 
 Use Python 3.12. Install dependencies and run the tests with
 
@@ -23,6 +23,8 @@ predictions_m = model(batch["past"], batch["mask"])
 predictions_scaled = model.forward_scaled(batch["past"], batch["mask"])
 loss = (predictions_scaled - batch["future"]).square().sum(-1).mean()
 ```
+
+The shared trainer reads these same `past`, `mask`, and `future` keys. It converts the dataset's normalized future positions back to metres for validation ADE and uses normalized displacement error for the loss. It accepts `ade_fn` when the shared evaluator is ready.
 
 `ConstantVelocity` also requires a `speed_mps` tensor computed from actual annotation timestamps. The saved split artifact does not contain this speed. `speeds_from_helper` can retrieve it from the nuScenes prediction helper using the saved instance and sample identifiers.
 

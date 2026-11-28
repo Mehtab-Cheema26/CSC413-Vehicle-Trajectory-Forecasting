@@ -37,19 +37,19 @@ def run_epoch(model, loader, device, scale, optimizer=None, ade_fn=ade):
     count = 0
     with torch.set_grad_enabled(training):
         for batch in loader:
-            # history is already scaled by the dataset; future is in metres.
-            history = batch['history'].to(device, dtype=torch.float32)
-            mask = batch['history_mask'].to(device, dtype=torch.bool)
-            target = batch['future'].to(device, dtype=torch.float32)
-            if history.ndim != 3 or history.shape[1:] != (5, 2) or mask.shape != history.shape[:2]:
-                raise ValueError('Expected history [B,5,2] and history_mask [B,5]')
+            # TrajectoryDataset scales both past and future by the same factor.
+            past = batch['past'].to(device, dtype=torch.float32)
+            mask = batch['mask'].to(device, dtype=torch.bool)
+            target = batch['future'].to(device, dtype=torch.float32) * scale
+            if past.ndim != 3 or past.shape[1:] != (5, 2) or mask.shape != past.shape[:2]:
+                raise ValueError('Expected past [B,5,2] and mask [B,5]')
             if not mask[:, -1].all():
                 raise ValueError('Current position must be valid')
-            if target.shape != (history.shape[0], 12, 2):
+            if target.shape != (past.shape[0], 12, 2):
                 raise ValueError('Expected future [B,12,2] in metres')
             if training:
                 optimizer.zero_grad(set_to_none=True)
-            pred = model(history, mask)
+            pred = model(past, mask)
             if pred.shape != target.shape:
                 raise ValueError('Model must return [B,12,2] in metres')
             loss = scaled_loss(pred, target, scale)
@@ -59,7 +59,7 @@ def run_epoch(model, loader, device, scale, optimizer=None, ade_fn=ade):
             if training:
                 loss.backward()
                 optimizer.step()
-            n = history.shape[0]
+            n = past.shape[0]
             loss_sum += loss.item() * n
             ade_sum += metric * n
             count += n
