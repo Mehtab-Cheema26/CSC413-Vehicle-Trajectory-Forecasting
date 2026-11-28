@@ -26,6 +26,8 @@ loss = (predictions_scaled - batch["future"]).square().sum(-1).mean()
 
 The shared trainer reads these same `past`, `mask`, and `future` keys. It converts the dataset's normalized future positions back to metres for validation ADE and uses normalized displacement error for the loss. It accepts `ade_fn` when the shared evaluator is ready.
 
+The shared `average_displacement_error` and `final_displacement_error` functions accept predictions and targets in metres. Pass `average_displacement_error` as the trainer's `ade_fn` to use the same metric for checkpoint selection and evaluation.
+
 `ConstantVelocity` also requires a `speed_mps` tensor computed from actual annotation timestamps. The saved split artifact does not contain this speed. `speeds_from_helper` can retrieve it from the nuScenes prediction helper using the saved instance and sample identifiers.
 
 Validate a local split artifact with
