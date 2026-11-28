@@ -35,3 +35,11 @@ Validate a local split artifact with
 ```powershell
 .venv\Scripts\python.exe -m trajectory_forecasting.validation data/processed/splits.pkl
 ```
+
+Run the seed-0 GRU and Transformer learning-rate comparison on the local train and validation splits with
+
+```powershell
+.venv\Scripts\python.exe scripts\run_initial_experiments.py --output-dir results\runs\initial_seed0
+```
+
+The script compares `1e-3` and `3e-4`, saves the best and last checkpoints plus training histories, and selects each model's learning rate by validation ADE. It does not score the test split. Choose a new output directory for each rerun; run artifacts are ignored by Git.
