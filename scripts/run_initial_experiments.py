@@ -28,6 +28,39 @@ from trajectory_forecasting.validation import audit_splits, load_splits  # noqa:
 MODELS = {"gru": GRUForecaster, "transformer": TemporalTransformer}
 
 
+def train_model(name, train_examples, validation, config, run_dir, device):
+    """Train once and verify the selected checkpoint against its validation history."""
+    seed_everything(config["seed"])  # Seed before model initialization and shuffling.
+    generator = torch.Generator().manual_seed(config["seed"])
+    training = DataLoader(
+        TrajectoryDataset(train_examples), batch_size=config["batch_size"],
+        shuffle=True, generator=generator,
+    )
+    model = MODELS[name]()
+    history = fit(
+        model, training, validation, config=config, output_dir=run_dir,
+        device=device, ade_fn=average_displacement_error,
+    )
+    best = min(history, key=lambda row: row["val_ade"])
+    state = load_checkpoint(run_dir / "best.pt", model, device=device)
+    _, reloaded_ade = run_epoch(
+        model, validation, device, config["scale"],
+        ade_fn=average_displacement_error,
+    )
+    if state["epoch"] != best["epoch"] or not math.isclose(
+        reloaded_ade, best["val_ade"], rel_tol=0, abs_tol=1e-5,
+    ):
+        raise AssertionError(f"Best checkpoint did not reproduce validation ADE: {run_dir}")
+    return {
+        "model": name, "learning_rate": config["lr"], "seed": config["seed"],
+        "epochs_run": len(history), "best_epoch": best["epoch"],
+        "best_val_ade_m": best["val_ade"],
+        "reloaded_val_ade_m": reloaded_ade,
+        "parameters": sum(parameter.numel() for parameter in model.parameters()),
+        "checkpoint": str(run_dir / "best.pt"),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--splits", type=Path, default=Path("data/processed/splits.pkl"))
@@ -52,43 +85,15 @@ def main():
     results = []
     validation = DataLoader(TrajectoryDataset(splits["val"]), batch_size=args.batch_size)
 
-    for name, model_class in MODELS.items():
+    for name in MODELS:
         for rate in args.learning_rates:
-            seed_everything(args.seed)  # Seed before model initialization and shuffling.
-            generator = torch.Generator().manual_seed(args.seed)
-            training = DataLoader(
-                TrajectoryDataset(splits["train"]), batch_size=args.batch_size,
-                shuffle=True, generator=generator,
-            )
-            model = model_class()
             run_dir = args.output_dir / f"{name}_lr{rate:g}_seed{args.seed}"
             config = {
                 "lr": rate, "weight_decay": 1e-4, "batch_size": args.batch_size,
                 "max_epochs": args.max_epochs, "patience": args.patience,
                 "seed": args.seed, "scale": 10.0,
             }
-            history = fit(
-                model, training, validation, config=config, output_dir=run_dir,
-                device=args.device, ade_fn=average_displacement_error,
-            )
-            best = min(history, key=lambda row: row["val_ade"])
-            state = load_checkpoint(run_dir / "best.pt", model, device=args.device)
-            _, reloaded_ade = run_epoch(
-                model, validation, args.device, config["scale"],
-                ade_fn=average_displacement_error,
-            )
-            if state["epoch"] != best["epoch"] or not math.isclose(
-                reloaded_ade, best["val_ade"], rel_tol=0, abs_tol=1e-5,
-            ):
-                raise AssertionError(f"Best checkpoint did not reproduce validation ADE: {run_dir}")
-            result = {
-                "model": name, "learning_rate": rate, "seed": args.seed,
-                "epochs_run": len(history), "best_epoch": best["epoch"],
-                "best_val_ade_m": best["val_ade"],
-                "reloaded_val_ade_m": reloaded_ade,
-                "parameters": sum(parameter.numel() for parameter in model.parameters()),
-                "checkpoint": str(run_dir / "best.pt"),
-            }
+            result = train_model(name, splits["train"], validation, config, run_dir, args.device)
             results.append(result)
             print(json.dumps(result), flush=True)
 
