@@ -5,6 +5,8 @@ import math
 import random
 from pathlib import Path
 import torch
+from trajectory_forecasting.evaluation import average_displacement_error as ade
+from trajectory_forecasting.models.common import SCALE_METRES
 from .checkpoint import save_checkpoint, load_checkpoint
 
 DEFAULTS = dict(lr=1e-3, weight_decay=1e-4, batch_size=32,
@@ -26,11 +28,9 @@ def scaled_loss(pred, target, scale=10.0):
     return ((pred - target) / scale).square().sum(dim=-1).mean()
 
 
-def ade(pred, target):
-    return torch.linalg.vector_norm(pred - target, dim=-1).mean()
-
-
 def run_epoch(model, loader, device, scale, optimizer=None, ade_fn=ade):
+    if scale != SCALE_METRES:
+        raise ValueError('Training scale must match the dataset and model scale of 10 metres')
     training = optimizer is not None
     model.train(training)
     loss_sum = ade_sum = 0.0
@@ -39,7 +39,10 @@ def run_epoch(model, loader, device, scale, optimizer=None, ade_fn=ade):
         for batch in loader:
             # TrajectoryDataset scales both past and future by the same factor.
             past = batch['past'].to(device, dtype=torch.float32)
-            mask = batch['mask'].to(device, dtype=torch.bool)
+            mask = batch['mask'].to(device)
+            if not torch.all((mask == 0) | (mask == 1)):
+                raise ValueError('History mask must be binary')
+            mask = mask.bool()
             target = batch['future'].to(device, dtype=torch.float32) * scale
             if past.ndim != 3 or past.shape[1:] != (5, 2) or mask.shape != past.shape[:2]:
                 raise ValueError('Expected past [B,5,2] and mask [B,5]')
