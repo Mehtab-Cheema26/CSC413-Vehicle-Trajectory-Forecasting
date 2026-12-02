@@ -1,0 +1,3 @@
+label,model,seed,scene,category,instance,sample,ade_m,fde_m
+Lowest ADE,Transformer,0,scene-0103,vehicle.car,dc762bf1bc694d3e8141bf592f9b1456,c59e60042a8643e899008da2e446acca,1.3949306557575862,4.041676044464111
+Highest ADE,Transformer,0,scene-0916,vehicle.bus.rigid,8a26f7d33ff04b1a8c8679f8c4a7da91,5b7cb170eee6468aa1fdbd3abcf63c5a,9.965905432899794,21.199302673339844
