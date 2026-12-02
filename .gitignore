@@ -34,8 +34,6 @@ results/checkpoints/
 .env.*
 !.env.example
 .aws/
-.codex/
-.agents/
 *.pem
 *.key
 .DS_Store
