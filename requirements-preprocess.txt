@@ -1,0 +1,5 @@
+# Use a separate environment for the official devkit.
+numpy==1.26.4
+torch==2.15.0
+nuscenes-devkit==1.2.0
+opencv-python-headless==4.11.0.86

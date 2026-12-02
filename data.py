@@ -14,7 +14,8 @@ def build_past(raw):
     k = len(raw)
     past = np.zeros((5, 2), dtype=np.float32)
     mask = np.zeros(5, dtype=np.float32)
-    past[4-k:4] = raw
+    if k:
+        past[4-k:4] = raw
     mask[4-k:5] = 1
     return past, mask
 

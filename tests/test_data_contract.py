@@ -26,6 +26,12 @@ def test_existing_preprocessing_chronology_and_mask():
     np.testing.assert_array_equal(mask, [0, 0, 1, 1, 1])
 
 
+def test_devkit_empty_history_has_only_current_observation():
+    past, mask = build_past(np.array([]))
+    np.testing.assert_array_equal(past, np.zeros((5, 2)))
+    np.testing.assert_array_equal(mask, [0, 0, 0, 0, 1])
+
+
 def test_existing_dataset_normalizes_once_and_preserves_real_zeros():
     raw = example("s1", "a")
     raw["past"][0] = [10, 20]
