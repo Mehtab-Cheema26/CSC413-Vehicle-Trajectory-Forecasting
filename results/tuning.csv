@@ -1,0 +1,5 @@
+model,seed,lr,epochs,best_epoch,val_ade_m,selected
+gru,0,0.001,17,7,5.52296241124471,True
+gru,0,0.0003,30,20,5.592264572779338,False
+transformer,0,0.001,17,7,5.246577739715576,False
+transformer,0,0.0003,30,20,5.2002378304799395,True
