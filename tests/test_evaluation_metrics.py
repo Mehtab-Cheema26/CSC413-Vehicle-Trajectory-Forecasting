@@ -2,7 +2,21 @@ import pytest
 import torch
 
 from trajectory_forecasting.evaluation import average_displacement_error, final_displacement_error
+from trajectory_forecasting.evaluation.metrics import displacement_errors
 from trajectory_forecasting.training.trainer import ade as trainer_ade
+
+
+def test_displacement_errors_per_example_and_step_in_metres():
+    target = torch.tensor([
+        [[1., 2.], [2., -1.], [-3., 4.]],
+        [[0., 1.], [-2., -3.], [3., 2.]],
+    ])
+    prediction = torch.tensor([
+        [[1., 2.], [-1., 3.], [-3., -2.]],
+        [[6., -7.], [-2., -2.], [8., -10.]],
+    ])
+    expected = torch.tensor([[0., 5., 6.], [10., 1., 13.]])
+    torch.testing.assert_close(displacement_errors(prediction, target), expected)
 
 
 def test_known_trajectories_in_metres():
