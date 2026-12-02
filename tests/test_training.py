@@ -69,3 +69,15 @@ class Tests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_trainer_preserves_fixed_units_and_binary_mask_contract():
+    import pytest
+
+    example = dict(past=torch.zeros(5, 2), mask=torch.ones(5), future=torch.zeros(12, 2))
+    model = Dummy()
+    with pytest.raises(ValueError, match="scale"):
+        run_epoch(model, DataLoader([example]), "cpu", 5)
+    example["mask"][1] = 0.5
+    with pytest.raises(ValueError, match="binary"):
+        run_epoch(model, DataLoader([example]), "cpu", 10)
